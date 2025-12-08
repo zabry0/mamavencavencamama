@@ -119,16 +119,25 @@ class CarTable(ttk.Frame):
             self.tree.delete(item)
         
         for car in cars:
+            # support both objects with attributes and dicts
+            def get(key, default=None):
+                if isinstance(car, dict):
+                    return car.get(key, default)
+                return getattr(car, key, default)
+
+            price = get('price') or 0
+            mileage = get('mileage') or 0
+
             values = (
-                car.id,
-                car.brand,
-                car.model,
-                car.year,
-                f"{car.price:,.0f}".replace(',', ' '),
-                car.color,
-                f"{car.mileage:,}".replace(',', ' ')
+                get('id'),
+                get('brand'),
+                get('model'),
+                get('year'),
+                f"{price:,.0f}".replace(',', ' '),
+                get('color'),
+                f"{mileage:,}".replace(',', ' ')
             )
-            self.tree.insert('', tk.END, values=values, iid=str(car.id))
+            self.tree.insert('', tk.END, values=values, iid=str(get('id')))
     
     def get_selected_car_id(self) -> int:
         """
@@ -147,3 +156,5 @@ class CarTable(ttk.Frame):
         Zruší výběr v tabulce.
         """
         self.tree.selection_remove(self.tree.selection())
+    
+        
